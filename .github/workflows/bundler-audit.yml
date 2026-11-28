@@ -37,3 +37,22 @@ jobs:
         run: bundle exec bundle-audit update
       - name: Audit supported lockfiles
         run: bundle exec ruby bin/audit-lockfiles
+
+  signing-certificate:
+    name: Check gem signing certificate expiry
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # RubyGems refuses to sign a gem with an expired certificate, which
+      # blocks the release workflow. Fail 30 days ahead to leave time to renew.
+      - name: Check that certs/kpumuk.pem is valid for at least 30 more days
+        run: |
+          if ! openssl x509 -checkend 2592000 -noout -in certs/kpumuk.pem; then
+            not_after=$(openssl x509 -enddate -noout -in certs/kpumuk.pem | cut -d= -f2)
+            echo "::error file=certs/kpumuk.pem::Gem signing certificate expires within 30 days (notAfter=${not_after}). Renew it before the next release."
+            exit 1
+          fi
