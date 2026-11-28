@@ -4,9 +4,9 @@
 
 Changes:
 
-- Ruby 3.2 is now the minimum supported version. Ruby 3.0 and 3.1 are no longer supported.
-- Avoided HTML parsing for plain UTF-8 ASCII metadata text while preserving normalization and escaping behavior.
-- Avoided normalizing or validating discarded keyword suffixes in large arrays with a positive character limit, while keeping small arrays on the eager path.
+- Ruby 3.2 is now the minimum supported version. Ruby 3.0 and 3.1 are no longer supported ([444](https://github.com/kpumuk/meta-tags/pull/444)).
+- Avoided HTML parsing for plain UTF-8 ASCII metadata text while preserving normalization and escaping behavior ([452](https://github.com/kpumuk/meta-tags/pull/452)).
+- Avoided normalizing or validating discarded keyword suffixes in large arrays with a positive character limit, while keeping small arrays on the eager path ([453](https://github.com/kpumuk/meta-tags/pull/453)).
 
 Bugfixes:
 
@@ -15,10 +15,10 @@ Bugfixes:
 - Made the `lowercase` title option transform decoded text instead of raw HTML, so numeric character references are lowercased and case-sensitive named entities retain their intended symbols ([427](https://github.com/kpumuk/meta-tags/pull/427)).
 - Normalized site-only title fallbacks for mirrored titles and the `title` helper, applying text cleanup and title length limits while preserving site casing ([450](https://github.com/kpumuk/meta-tags/pull/450)).
 - Allowed `nil` for `keywords_limit` in RBS to match the existing unlimited-keywords runtime behavior ([451](https://github.com/kpumuk/meta-tags/pull/451)).
-- Applied controller `@page_title`, `@page_description`, and `@page_keywords` metadata during `render_to_string`, matching ordinary template rendering.
-- Compared crawler names case-insensitively in robots handling. Robots helpers now apply `follow` over `nofollow` and `noindex` over `index` when targets differ only in case, using the first spelling supplied, and `skip_canonical_links_on_noindex` recognizes mixed-case custom `robots`, `googlebot`, and `bingbot` tags such as `"Robots" => "noindex"`.
+- Applied controller `@page_title`, `@page_description`, and `@page_keywords` metadata during `render_to_string`, matching ordinary template rendering ([454](https://github.com/kpumuk/meta-tags/pull/454)).
+- Compared crawler names case-insensitively in robots handling. Robots helpers now apply `follow` over `nofollow` and `noindex` over `index` when targets differ only in case, using the first spelling supplied, and `skip_canonical_links_on_noindex` recognizes mixed-case custom `robots`, `googlebot`, and `bingbot` tags such as `"Robots" => "noindex"` ([457](https://github.com/kpumuk/meta-tags/pull/457)).
 - Made the privileged Dependabot lockfile workflow match artifact names literally against the pull request's existing lockfiles, so names starting with a dash can no longer bypass the allowlist ([458](https://github.com/kpumuk/meta-tags/pull/458)).
-- Renewed the gem signing certificate, which expired on September 29, 2026, so releases can be signed again and installed with a RubyGems trust policy such as `gem install meta-tags -P MediumSecurity`. A weekly check now fails 30 days before the certificate expires.
+- Renewed the gem signing certificate, which expired on September 29, 2026, so releases can be signed again and installed with a RubyGems trust policy such as `gem install meta-tags -P MediumSecurity`. A weekly check now fails 30 days before the certificate expires ([464](https://github.com/kpumuk/meta-tags/pull/464)).
 - Dropped the contents of `<script>` and `<style>` elements when stripping HTML from titles, descriptions, and keywords, matching Rails' `strip_tags`. Inline scripts, JSON blobs, and CSS no longer appear in `<meta name="description">` or mirrored tags such as `og:description`. As in browsers, an unclosed `<script>` or `<style>` hides the rest of the value ([465](https://github.com/kpumuk/meta-tags/pull/465)).
 
 ## 2.24.0 (September 1, 2026) [☰](https://github.com/kpumuk/meta-tags/compare/v2.23.0...v2.24.0)
