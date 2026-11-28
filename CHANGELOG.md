@@ -18,6 +18,7 @@ Bugfixes:
 - Applied controller `@page_title`, `@page_description`, and `@page_keywords` metadata during `render_to_string`, matching ordinary template rendering.
 - Compared crawler names case-insensitively in robots handling. Robots helpers now apply `follow` over `nofollow` and `noindex` over `index` when targets differ only in case, using the first spelling supplied, and `skip_canonical_links_on_noindex` recognizes mixed-case custom `robots`, `googlebot`, and `bingbot` tags such as `"Robots" => "noindex"`.
 - Made the privileged Dependabot lockfile workflow match artifact names literally against the pull request's existing lockfiles, so names starting with a dash can no longer bypass the allowlist ([458](https://github.com/kpumuk/meta-tags/pull/458)).
+- Renewed the gem signing certificate, which expired on September 29, 2026, so releases can be signed again and installed with a RubyGems trust policy such as `gem install meta-tags -P MediumSecurity`. A weekly check now fails 30 days before the certificate expires.
 
 ## 2.24.0 (September 1, 2026) [☰](https://github.com/kpumuk/meta-tags/compare/v2.23.0...v2.24.0)
 
