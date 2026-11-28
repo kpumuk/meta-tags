@@ -17,9 +17,9 @@ module MetaTags
 
     def safe_join: (Array[String] array, ?String sep) -> String
 
-    def cleanup_string: (keyword string, ?strip: bool strip) -> String
+    def cleanup_string: (keyword string, ?strip: bool strip, ?limit: Integer? limit) -> String
 
-    def cleanup_strings: (keywords? strings, ?strip: bool strip) -> Array[String]
+    def cleanup_strings: (keywords? strings, ?strip: bool strip, ?limit: Integer? limit) -> Array[String]
 
     def truncate: (String string, ?Integer? limit) -> String
 
@@ -27,6 +27,8 @@ module MetaTags
                       | (Enumerable[String] string_array, ?Integer? limit, ?String separator) -> Enumerable[String]
 
     private
+
+    def truncate_markup: (String string, Integer? limit) -> String
 
     def calculate_limit_left: (Integer limit, Integer length, Array[String] result, String separator) -> untyped
 

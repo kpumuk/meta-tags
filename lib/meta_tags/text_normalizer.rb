@@ -14,12 +14,13 @@ module MetaTags
     # @param lowercase [Boolean] whether title segments should be lowercased.
     # @return [String] title with HTML tags removed.
     def normalize_title(site_title, title, separator, reverse: false, lowercase: false)
-      clean_title = cleanup_strings(title)
+      limit = MetaTags.config.title_limit
+      clean_title = cleanup_strings(title, limit: limit)
       clean_title.each(&:downcase!) if lowercase
       clean_title.reverse! if reverse
 
-      site_title = cleanup_string(site_title)
-      separator = cleanup_string(separator, strip: false)
+      site_title = cleanup_string(site_title, limit: limit)
+      separator = cleanup_string(separator, strip: false, limit: limit)
 
       # Truncate title and site title
       site_title, clean_title = truncate_title(site_title, clean_title, separator)
@@ -43,10 +44,11 @@ module MetaTags
       # description could be another object not a string, but since it probably
       # serves the same purpose, we can ask it to convert itself to a string
       # and continue from there
-      description = cleanup_string(description)
+      limit = MetaTags.config.description_limit
+      description = cleanup_string(description, limit: limit)
       return "" if description.blank?
 
-      truncate(description, MetaTags.config.description_limit)
+      truncate(description, limit)
     end
 
     # Normalize keywords value.
@@ -59,7 +61,7 @@ module MetaTags
       keywords = Array(keywords).flatten
       keywords = keywords.lazy if keywords.size > 32 && limit.to_i > 0
       keywords = keywords.filter_map do |keyword|
-        string = cleanup_string(keyword)
+        string = cleanup_string(keyword, limit: limit)
         next if string.blank?
 
         string.downcase! if lowercase
@@ -67,7 +69,7 @@ module MetaTags
       end
       return "" if keywords.blank?
 
-      separator = cleanup_string MetaTags.config.keywords_separator, strip: false
+      separator = cleanup_string MetaTags.config.keywords_separator, strip: false, limit: limit
       keywords = truncate_array(keywords, limit, separator).to_a
       keywords.empty? ? "" : safe_join(keywords, separator)
     end
@@ -121,15 +123,20 @@ module MetaTags
 
     # Removes HTML tags and squashes down all the spaces.
     #
+    # With a positive +limit+, markup beyond what a value truncated to +limit+
+    # can use is not parsed. See #truncate_markup.
+    #
     # @param string [String, nil] input string.
     # @param strip [Boolean] whether to trim leading and trailing whitespace.
+    # @param limit [Integer, nil] number of characters the result will be
+    #   truncated to, or +nil+ or 0 to parse the whole input.
     # @return [String] input string with no HTML tags and consecutive
     #   whitespace characters squashed into a single space.
-    def cleanup_string(string, strip: true)
+    def cleanup_string(string, strip: true, limit: nil)
       return "" if string.nil?
       raise ArgumentError, "Expected a string or an object that implements #to_str" unless string.respond_to?(:to_str)
 
-      s = strip_tags(string.to_str)
+      s = strip_tags(truncate_markup(string.to_str, limit))
       s = s.dup if s.frozen?
       s.gsub!(/\s+/, " ")
       s.strip! if strip
@@ -141,10 +148,11 @@ module MetaTags
     #
     # @param strings [String, Array<String>] input string(s).
     # @param strip [Boolean] whether to trim leading and trailing whitespace.
+    # @param limit [Integer, nil] number of characters each result will be truncated to.
     # @return [Array<String>] clean strings.
     # @see cleanup_string
-    def cleanup_strings(strings, strip: true)
-      strings = Array(strings).flatten.map! { |s| cleanup_string(s, strip: strip) }
+    def cleanup_strings(strings, strip: true, limit: nil)
+      strings = Array(strings).flatten.map! { |s| cleanup_string(s, strip: strip, limit: limit) }
       strings.reject!(&:blank?)
       strings
     end
@@ -199,6 +207,29 @@ module MetaTags
     end
 
     private
+
+    # Cuts +string+ before its <tt>([limit * 4, 2048].max + 1)</tt>th "<", so the
+    # number of tags, comments, and other markup the HTML parser handles, which
+    # drives its cost, does not grow with the size of a value that will be
+    # truncated to +limit+ characters. Text before a "<" is complete, so the cut
+    # never splits a character or a character reference, and long attribute
+    # values, scripts, and runs of text or whitespace are kept whole. Every "<"
+    # counts, including those inside scripts, comments, and attribute values,
+    # because telling them apart takes the parser itself.
+    #
+    # @param string [String] input string.
+    # @param limit [Integer, nil] number of characters the result will be truncated to.
+    # @return [String] the input, or a prefix of it when it has too much markup.
+    def truncate_markup(string, limit)
+      return string if limit.to_i <= 0 || !string.encoding.ascii_compatible?
+
+      markup_limit = [limit.to_i * 4, 2048].max
+      return string if string.count("<") <= markup_limit
+
+      offset = 0
+      markup_limit.times { offset = string.byteindex("<", offset).to_i + 1 }
+      string.byteslice(0, string.byteindex("<", offset).to_i).to_s
+    end
 
     # Calculates how many characters are left for the next segment.
     #
