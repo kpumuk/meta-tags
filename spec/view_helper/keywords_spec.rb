@@ -50,6 +50,12 @@ RSpec.describe MetaTags::ViewHelper, "displaying keywords" do
     end
   end
 
+  it "drops script and style contents from keywords" do
+    subject.display_meta_tags(keywords: ["<script>x()</script>", "a<style>b{}</style>", "c"]).tap do |meta|
+      expect(meta).to have_tag("meta", with: {content: "a, c", name: "keywords"})
+    end
+  end
+
   context "with the default configuration" do
     it "lowercases keywords" do
       subject.display_meta_tags(site: "someSite", keywords: "someKeywords").tap do |meta|

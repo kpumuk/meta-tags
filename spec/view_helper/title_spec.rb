@@ -86,6 +86,13 @@ RSpec.describe MetaTags::ViewHelper do
       end
     end
 
+    it "drops script and style contents from the title and site" do
+      subject.set_meta_tags(title: "<script>var x = 1;</script>Page", site: "Site<style>b{}</style>")
+      subject.display_meta_tags.tap do |meta|
+        expect(meta).to eq("<title>Site | Page</title>")
+      end
+    end
+
     it "strips tags from very long titles" do
       subject.set_meta_tags(title: "Kombucha <b>kale</b> chips forage try-hard & green juice. IPhone marfa PBR&B venmo listicle, irony kitsch thundercats.")
       subject.display_meta_tags(site: "someSite").tap do |meta|

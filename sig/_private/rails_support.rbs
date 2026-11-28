@@ -19,6 +19,8 @@ class ::Loofah
 
   class DocumentFragment
     include TextBehavior
+
+    def xpath: (String path) -> untyped
   end
 
   def self.fragment: (String tags, ?String? encoding) -> DocumentFragment

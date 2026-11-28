@@ -93,8 +93,15 @@ module MetaTags
           return String.new(string, encoding: encoding)
         end
 
-        # Instead of strip_tags we will use Loofah to strip tags from now on
-        Loofah.fragment(string).text(encode_special_chars: false)
+        # Instead of strip_tags we will use Loofah to strip tags from now on.
+        # Like Rails' strip_tags, drop script and style source, including the
+        # rest of the value after an unclosed <script> or <style>.
+        fragment = Loofah.fragment(string)
+        # Separate queries stay linear: DocumentFragment#css queries each
+        # top-level node, and an XPath union is quadratic in its matches.
+        fragment.xpath(".//script").remove
+        fragment.xpath(".//style").remove
+        fragment.text(encode_special_chars: false)
       else
         helpers.strip_tags(string)
       end
