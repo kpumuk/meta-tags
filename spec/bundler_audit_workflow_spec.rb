@@ -17,7 +17,7 @@ RSpec.describe "Bundler Audit workflow" do # rubocop:disable RSpec/DescribeClass
     cert.serial = 1
     cert.subject = cert.issuer = OpenSSL::X509::Name.parse("/CN=kpumuk/DC=kpumuk/DC=info")
     cert.public_key = key.public_key
-    cert.not_before = Time.now - 86_400
+    cert.not_before = Time.now.utc - 86_400
     cert.not_after = not_after
     cert.sign(key, OpenSSL::Digest.new("SHA256"))
 
@@ -35,14 +35,14 @@ RSpec.describe "Bundler Audit workflow" do # rubocop:disable RSpec/DescribeClass
   end
 
   it "passes for a certificate valid for more than 30 days" do
-    result = run_step(script, Time.now + (31 * 86_400))
+    result = run_step(script, Time.now.utc + (31 * 86_400))
 
     expect(result[:status]).to be_success
   end
 
   {"expires within 30 days" => 29 * 86_400, "has already expired" => -86_400}.each do |description, offset|
     it "fails with an annotation when the certificate #{description}" do
-      result = run_step(script, Time.now + offset)
+      result = run_step(script, Time.now.utc + offset)
 
       expect(result[:status]).not_to be_success
       expect(result[:output]).to include("::error file=certs/kpumuk.pem::Gem signing certificate expires within 30 days")
