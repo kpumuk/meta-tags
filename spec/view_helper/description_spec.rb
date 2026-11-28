@@ -47,6 +47,26 @@ RSpec.describe MetaTags::ViewHelper, "displaying description" do
     end
   end
 
+  it "drops script and style contents, including mirrored descriptions" do
+    description = %(<style>p{color:red}</style><SCRIPT type="application/ld+json">{"a":1}</SCRIPT><p>Hello <b>world</b></p>)
+    subject.display_meta_tags(description: description, og: {description: :description}).tap do |meta|
+      expect(meta).to have_tag("meta", with: {content: "Hello world", name: "description"})
+      expect(meta).to have_tag("meta", with: {content: "Hello world", property: "og:description"})
+    end
+  end
+
+  it "drops the rest of the description after an unclosed script" do
+    subject.display_meta_tags(description: "Hello <script>var token = 1; world").tap do |meta|
+      expect(meta).to have_tag("meta", with: {content: "Hello", name: "description"})
+    end
+  end
+
+  it "keeps escaped script markup as text" do
+    subject.display_meta_tags(description: "&lt;script&gt;x&lt;/script&gt; ok").tap do |meta|
+      expect(meta).to have_tag("meta", with: {content: "<script>x</script> ok", name: "description"})
+    end
+  end
+
   it "escapes double quotes" do
     subject.display_meta_tags(description: 'some "description"').tap do |meta|
       expect(meta).to have_tag("meta", with: {content: "some \"description\"", name: "description"})
