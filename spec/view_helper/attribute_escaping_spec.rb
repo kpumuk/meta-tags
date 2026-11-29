@@ -125,6 +125,29 @@ RSpec.describe MetaTags::ViewHelper, "escaping attribute values" do
         end
       end
 
+      it "drops blank attribute names" do
+        # Rails 6.1 through 7.2 render a blank name as a nameless attribute,
+        # so its value is parsed as further attributes.
+        injection = "/onerror=alert(1)//"
+        blank = {"" => injection, " " => injection, "\t" => injection, :" " => injection}
+        nested = {data: {" " => injection, :" " => injection}, aria: {"\n": injection}}
+        MetaTags.config.title_tag_attributes = blank.merge(nested)
+
+        tags = parse_tags(
+          subject.display_meta_tags(
+            title: "title",
+            icon: blank.merge(nested).merge(href: "/icon.png"),
+            alternate: [blank.merge(nested).merge(href: "/fr", hreflang: "fr")]
+          )
+        )
+
+        expect(tags).to contain_exactly(
+          ["title", {}],
+          ["link", {"rel" => "icon", "type" => "image/x-icon", "href" => "/icon.png"}],
+          ["link", {"rel" => "alternate", "href" => "/fr", "hreflang" => "fr"}]
+        )
+      end
+
       it "keeps html_safe values inside their attributes" do
         # Rails escapes only the double quote in html_safe attribute values, so
         # the value is not guaranteed to round-trip, but it must not leave the

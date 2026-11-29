@@ -19,10 +19,34 @@ module MetaTags
     # @param view [ActionView::Base] instance of a Rails view.
     # @return [String] HTML string for the tag.
     def render(view)
-      view.tag(name, serialize_iso8601_attributes(attributes), MetaTags.config.open_meta_tags?)
+      view.tag(name, drop_blank_attribute_names(serialize_iso8601_attributes(attributes)), MetaTags.config.open_meta_tags?)
     end
 
     protected
+
+    # Removes attributes whose names are blank once converted to a String,
+    # including names nested under +data+ and +aria+. Rails 6.1 through 7.2,
+    # 8.0 before 8.0.5.2, and 8.1 before 8.1.4.1 render such a name as a
+    # nameless attribute, which lets its value be parsed as further
+    # attributes (CVE-2026-33168, GHSA-68p9-83h6-5wpj). Patched Rails drops
+    # these names too.
+    #
+    # @param attributes [Hash] HTML tag attributes.
+    # @return [Hash] HTML tag attributes without blank names.
+    def drop_blank_attribute_names(attributes)
+      # @type var result: Hash[String | Symbol, untyped]
+      result = {}
+      attributes.each do |key, value|
+        name = key.to_s
+        next if name.blank?
+
+        if value.is_a?(Hash) && (name == "data" || name == "aria")
+          value = value.reject { |nested_key, _| nested_key.to_s.blank? }
+        end
+        result[key] = value
+      end
+      result
+    end
 
     # Serializes attribute values that support ISO 8601 formatting.
     #

@@ -9,7 +9,7 @@ module MetaTags
     # @param view [ActionView::Base] instance of a Rails view.
     # @return [String] HTML string for the tag.
     def render(view)
-      view.content_tag(name, attributes[:content], serialize_iso8601_attributes(attributes.except(:content)))
+      view.content_tag(name, attributes[:content], drop_blank_attribute_names(serialize_iso8601_attributes(attributes.except(:content))))
     end
   end
 end
