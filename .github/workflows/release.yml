@@ -23,7 +23,7 @@ jobs:
         ruby-version:
           - "3.3"
         rails-version:
-          - "8.0"
+          - "8.1"
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/rails_${{ matrix.rails-version }}.gemfile
       # Install and load only the gem versions recorded in the lockfile, never a
