@@ -2,13 +2,7 @@
 
 ## Unreleased
 
-Changes:
-
-- Ruby 3.2 is now the minimum supported version. Ruby 3.0 and 3.1 are no longer supported ([444](https://github.com/kpumuk/meta-tags/pull/444)).
-- Rails 6.1 is now the minimum version the gem declares, matching the documented and tested support. Rails 6.0 was never tested; on Rails 6.0, Bundler keeps resolving `meta-tags` to 2.24.0, and requiring a newer version fails to resolve because it depends on `actionpack >= 6.1.0` ([469](https://github.com/kpumuk/meta-tags/pull/469)).
-- Avoided HTML parsing for plain UTF-8 ASCII metadata text while preserving normalization and escaping behavior ([452](https://github.com/kpumuk/meta-tags/pull/452)).
-- Avoided normalizing or validating discarded keyword suffixes in large arrays with a positive character limit, while keeping small arrays on the eager path ([453](https://github.com/kpumuk/meta-tags/pull/453)).
-- Bounded the HTML parsing cost of long `title`, `description`, and `keywords` values when a positive character limit applies: only the part of each value before its 2,049th `<` is read at the default limits (four times the limit for limits above 512), so rendering a large HTML body as a description no longer slows down with the amount of markup in it. Text behind more markup than that is ignored, and every `<` counts, including those inside scripts. Long attribute values such as inline images are read whole. Unlimited configurations (`nil` or `0` limits) still read the whole value ([468](https://github.com/kpumuk/meta-tags/pull/468)).
+## 2.25.0 (November 29, 2026) [☰](https://github.com/kpumuk/meta-tags/compare/v2.24.0...v2.25.0)
 
 Bugfixes:
 
@@ -16,6 +10,7 @@ Bugfixes:
 - Made `skip_canonical_links_on_noindex` treat a standalone robots `none` directive as equivalent to `noindex, nofollow`, while leaving valued directives such as `max-image-preview:none` unaffected ([426](https://github.com/kpumuk/meta-tags/pull/426)).
 - Made the `lowercase` title option transform decoded text instead of raw HTML, so numeric character references are lowercased and case-sensitive named entities retain their intended symbols ([427](https://github.com/kpumuk/meta-tags/pull/427)).
 - Normalized site-only title fallbacks for mirrored titles and the `title` helper, applying text cleanup and title length limits while preserving site casing ([450](https://github.com/kpumuk/meta-tags/pull/450)).
+- Allowed an explicit `nil` title in the `title` helper RBS signature, matching the existing runtime behavior ([428](https://github.com/kpumuk/meta-tags/pull/428)).
 - Allowed `nil` for `keywords_limit` in RBS to match the existing unlimited-keywords runtime behavior ([451](https://github.com/kpumuk/meta-tags/pull/451)).
 - Applied controller `@page_title`, `@page_description`, and `@page_keywords` metadata during `render_to_string`, matching ordinary template rendering ([454](https://github.com/kpumuk/meta-tags/pull/454)).
 - Compared crawler names case-insensitively in robots handling. Robots helpers now apply `follow` over `nofollow` and `noindex` over `index` when targets differ only in case, using the first spelling supplied, and `skip_canonical_links_on_noindex` recognizes mixed-case custom `robots`, `googlebot`, and `bingbot` tags such as `"Robots" => "noindex"` ([457](https://github.com/kpumuk/meta-tags/pull/457)).
@@ -23,6 +18,15 @@ Bugfixes:
 - Renewed the gem signing certificate, which expired on September 29, 2026, so releases can be signed again and installed with a RubyGems trust policy such as `gem install meta-tags -P MediumSecurity`. A weekly check now fails 30 days before the certificate expires ([464](https://github.com/kpumuk/meta-tags/pull/464)).
 - Dropped the contents of `<script>` and `<style>` elements when stripping HTML from titles, descriptions, and keywords, matching Rails' `strip_tags`. Inline scripts, JSON blobs, and CSS no longer appear in `<meta name="description">` or mirrored tags such as `og:description`. As in browsers, an unclosed `<script>` or `<style>` hides the rest of the value ([465](https://github.com/kpumuk/meta-tags/pull/465)).
 - Dropped attribute names that are blank once converted to a string, such as `""`, `" "`, or `:" "`, from `icon`, `alternate`, and `title_tag_attributes` hashes and the `data` and `aria` hashes nested in them. Rails 6.1 through 7.2, 8.0 before 8.0.5.2, and 8.1 before 8.1.4.1 render such a name as a nameless attribute, so its value could be parsed as further attributes, such as an event handler (CVE-2026-33168, GHSA-68p9-83h6-5wpj). Output on patched Rails versions is unchanged ([470](https://github.com/kpumuk/meta-tags/pull/470)).
+
+Changes:
+
+- Ruby 3.2 is now the minimum supported version. Ruby 3.0 and 3.1 are no longer supported ([444](https://github.com/kpumuk/meta-tags/pull/444)).
+- Rails 6.1 is now the minimum version the gem declares, matching the documented and tested support. Rails 6.0 was never tested; on Rails 6.0, Bundler keeps resolving `meta-tags` to 2.24.0, and requiring a newer version fails to resolve because it depends on `actionpack >= 6.1.0` ([469](https://github.com/kpumuk/meta-tags/pull/469)).
+- Avoided HTML parsing for plain UTF-8 ASCII metadata text while preserving normalization and escaping behavior ([452](https://github.com/kpumuk/meta-tags/pull/452)).
+- Avoided normalizing or validating discarded keyword suffixes in large arrays with a positive character limit, while keeping small arrays on the eager path ([453](https://github.com/kpumuk/meta-tags/pull/453)).
+- Bounded the HTML parsing cost of long `title`, `description`, and `keywords` values when a positive character limit applies: only the part of each value before its 2,049th `<` is read at the default limits (four times the limit for limits above 512), so rendering a large HTML body as a description no longer slows down with the amount of markup in it. Text behind more markup than that is ignored, and every `<` counts, including those inside scripts. Long attribute values such as inline images are read whole. Unlimited configurations (`nil` or `0` limits) still read the whole value ([468](https://github.com/kpumuk/meta-tags/pull/468)).
+- Hardened the release workflow: it installs dependencies before building the gem and installs them frozen to the committed lockfile, so publishing never uses a fresh dependency resolution ([422](https://github.com/kpumuk/meta-tags/pull/422), [471](https://github.com/kpumuk/meta-tags/pull/471)).
 
 ## 2.24.0 (September 1, 2026) [☰](https://github.com/kpumuk/meta-tags/compare/v2.23.0...v2.24.0)
 
