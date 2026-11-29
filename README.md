@@ -16,7 +16,7 @@ It supports the metadata layer of search engine optimization (SEO), especially f
 The MetaTags main branch fully supports Ruby on Rails 6.1+ and is tested against all major Ruby on Rails releases.
 
 > [!NOTE]
-> MetaTags requires Ruby 3.2+ and Ruby on Rails 6.1+.
+> MetaTags requires Ruby 3.2+ and Ruby on Rails 6.1+. Older Rails release series that MetaTags still supports may no longer receive security fixes from the Rails team; see the [Rails maintenance policy](https://rubyonrails.org/maintenance).
 
 > [!IMPORTANT]
 > MetaTags manages HTML head metadata. It does not generate structured data / JSON-LD, `robots.txt`, sitemaps, internal links, or page content.
