@@ -37,6 +37,13 @@ RSpec.describe MetaTags::TextNormalizer, ".normalize_title" do
     end
   end
 
+  it "parses the site title and each title segment up to the 2,048th \"<\"" do
+    # The default title limit of 70 parses up to the 2,048th "<" of each value.
+    value = "<b>Site</b>#{"<br>" * 2046}<b>late</b>"
+
+    expect(subject.normalize_title(value, [value], " | ")).to eq("Site | Site")
+  end
+
   context "when site_title is specified" do
     it "returns site when title is blank" do
       expect(subject.normalize_title("site", nil, "-")).to eq("site")

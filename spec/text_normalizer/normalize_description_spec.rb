@@ -104,6 +104,71 @@ RSpec.describe MetaTags::TextNormalizer, ".normalize_description" do
     end
   end
 
+  context "with more markup than the limit needs" do
+    # The default description limit of 300 parses up to the 2,048th "<".
+    let(:paragraph) { "<p>The quick brown fox jumps over the lazy dog.</p>" }
+
+    it "truncates to the same text as a short value when its text starts early" do
+      article = "<p>#{"word " * 100}</p>"
+
+      expect(subject.normalize_description(article + ("<a>" * 5000)))
+        .to eq(subject.normalize_description(article))
+        .and eq(("word " * 60).strip)
+    end
+
+    it "ignores text after the 2,048th \"<\"" do
+      expect(subject.normalize_description(("<a>" * 2047) + "<p>late text</p>")).to eq("late text")
+      expect(subject.normalize_description(("<a>" * 2048) + "<p>late text</p>")).to eq("")
+    end
+
+    it "keeps text after an inline SVG just under the cut and ignores it just over" do
+      # "<svg>", the paths, and "</svg>" come before the paragraph's "<p>".
+      svg = ->(paths) { "<svg>#{%(<path d="M0 0h1v1z"/>) * paths}</svg>" }
+
+      expect(subject.normalize_description(svg.call(2045) + paragraph)).to eq("The quick brown fox jumps over the lazy dog.")
+      expect(subject.normalize_description(svg.call(2046) + paragraph)).to eq("")
+    end
+
+    it "keeps text after a long inline image" do
+      %W[#{"A" * 40_000} #{"A" * 1_000_000}].each do |data|
+        image = %(<p><img src="data:image/png;base64,#{data}"></p>)
+
+        expect(subject.normalize_description(image + paragraph)).to eq("The quick brown fox jumps over the lazy dog.")
+      end
+    end
+
+    it "keeps text after a long script" do
+      script = %(<script type="application/ld+json">{"x":"#{"y" * 40_000}"}</script>)
+
+      expect(subject.normalize_description(script + paragraph)).to eq("The quick brown fox jumps over the lazy dog.")
+    end
+
+    it "does not split a multibyte character at the cut" do
+      expect(subject.normalize_description(("<br>" * 2048) + "日本語<b>tail</b>")).to eq("日本語")
+    end
+
+    {
+      "an attribute value" => %(<a title="1 < 2">tail</a>),
+      "a comment" => "<!-- 1 < 2 -->tail",
+      "a script" => "<script>if (1 < 2) {}</script>tail"
+    }.each do |name, construct|
+      it "does not leak partial markup when the cut falls inside #{name}" do
+        # The "<" inside the construct is the 2,049th.
+        value = "<p>Lead</p>" + ("<br>" * 2045) + construct
+
+        expect(subject.normalize_description(value)).to eq("Lead")
+        MetaTags.config.description_limit = 0
+        expect(subject.normalize_description(value)).to eq("Leadtail")
+      end
+    end
+
+    it "parses the whole value when the limit is 0" do
+      MetaTags.config.description_limit = 0
+
+      expect(subject.normalize_description(("<a>" * 3000) + "late text")).to eq("late text")
+    end
+  end
+
   context "with text in Japanese" do
     let(:description) do
       "Microsoft Copilotは、あなたの言葉をパワフルなコンテンツに変える AI アシスタントです。あなたのニーズに合わせて、文章を生成、要約、編集、変換したり、コードや詩などの創造的なコンテンツを作成したりします。"

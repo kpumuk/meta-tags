@@ -7,6 +7,7 @@ Changes:
 - Ruby 3.2 is now the minimum supported version. Ruby 3.0 and 3.1 are no longer supported ([444](https://github.com/kpumuk/meta-tags/pull/444)).
 - Avoided HTML parsing for plain UTF-8 ASCII metadata text while preserving normalization and escaping behavior ([452](https://github.com/kpumuk/meta-tags/pull/452)).
 - Avoided normalizing or validating discarded keyword suffixes in large arrays with a positive character limit, while keeping small arrays on the eager path ([453](https://github.com/kpumuk/meta-tags/pull/453)).
+- Bounded the HTML parsing cost of long `title`, `description`, and `keywords` values when a positive character limit applies: only the part of each value before its 2,049th `<` is read at the default limits (four times the limit for limits above 512), so rendering a large HTML body as a description no longer slows down with the amount of markup in it. Text behind more markup than that is ignored, and every `<` counts, including those inside scripts. Long attribute values such as inline images are read whole. Unlimited configurations (`nil` or `0` limits) still read the whole value ([468](https://github.com/kpumuk/meta-tags/pull/468)).
 
 Bugfixes:
 
