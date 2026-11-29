@@ -26,6 +26,9 @@ jobs:
           - "8.0"
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/rails_${{ matrix.rails-version }}.gemfile
+      # Install and load only the gem versions recorded in the lockfile, never a
+      # fresh resolution, because this job can mint the RubyGems publishing token.
+      BUNDLE_FROZEN: "true"
     environment: release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
