@@ -36,12 +36,12 @@ end
 appraise "rails-8.0" do
   gem "railties", "~> 8.0.4"
   gem "parallel", "< 2.0" # 2.0+ requires Ruby 3.3, and we still support Ruby 3.2
-  gem "bundler-audit", "0.9.3"
 end
 
 appraise "rails-8.1" do
   gem "railties", "~> 8.1.1"
   gem "parallel", "< 2.0" # 2.0+ requires Ruby 3.3, and we still support Ruby 3.2
+  gem "bundler-audit", "0.9.3"
 end
 
 appraise "rails-edge" do
