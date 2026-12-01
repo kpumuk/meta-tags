@@ -4,7 +4,7 @@
 
 Bugfixes:
 
-- Omitted `nil` elements of Array values for custom meta tags, so `display_meta_tags(testing: [nil, "kept"])` no longer renders an extra `<meta name="testing">` without `content`. Strings, `false`, and empty strings in the array render as before.
+- Omitted `nil` elements of Array values for custom meta tags, so `display_meta_tags(testing: [nil, "kept"])` no longer renders an extra `<meta name="testing">` without `content`. Strings, `false`, and empty strings in the array render as before ([478](https://github.com/kpumuk/meta-tags/pull/478)).
 
 ## 2.25.0 (November 29, 2026) [☰](https://github.com/kpumuk/meta-tags/compare/v2.24.0...v2.25.0)
 
