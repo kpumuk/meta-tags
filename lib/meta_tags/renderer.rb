@@ -194,9 +194,7 @@ module MetaTags
     # @param tags [Array<Tag>] a buffer object to store tags in.
     def render_custom(tags)
       meta_tags.meta_tags.each do |name, data|
-        Array(data).each do |val|
-          next if val.nil?
-
+        Array(data).compact.each do |val|
           tags << Tag.new(:meta, configured_name_key(name) => name, :content => val)
         end
         meta_tags.extract(name)
