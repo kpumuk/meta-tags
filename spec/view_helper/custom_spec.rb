@@ -168,6 +168,16 @@ RSpec.describe MetaTags::ViewHelper do
       end
     end
 
+    it "omits nil elements of Array values" do
+      meta = subject.display_meta_tags(testing: [nil, "kept", false, ""])
+
+      expect(meta).to eq(<<~HTML.chomp)
+        <meta name="testing" content="kept">
+        <meta name="testing" content="false">
+        <meta name="testing" content="">
+      HTML
+    end
+
     it "allows to specify itemprop" do
       subject.set_meta_tags(
         og: {
