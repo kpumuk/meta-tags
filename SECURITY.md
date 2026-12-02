@@ -35,6 +35,8 @@ If the report is confirmed, the fix will be released as soon as practical. Publi
 
 Some behavior may depend on the host Rails application, layouts, templates, framework version, gem version, or deployment/runtime configuration. If a report depends on a specific setup, include those details.
 
+The [Security considerations](README.md#security-considerations) section of the README describes what MetaTags escapes and what it leaves to the application. Rendering a tag or URL that the application passed in, such as a `refresh` redirect or a canonical link to another site, is documented behavior rather than a vulnerability.
+
 ## Response Expectations
 
 This is a single-maintainer project, so response times may vary. Good-faith reports are appreciated, and I will try to acknowledge valid reports as quickly as practical.
