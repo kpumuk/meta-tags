@@ -875,6 +875,37 @@ set_meta_tags author: ["Dmytro Shteflyuk", "John Doe"]
 # <meta name="author" content="John Doe">
 ```
 
+## Security considerations
+
+MetaTags escapes the values you pass, but it does not decide which tags or URLs belong on your pages. Treat the hash you pass to `set_meta_tags` or `display_meta_tags` as page configuration written by your application, not as user input.
+
+**Values are escaped.** Titles, descriptions, and keywords have their HTML tags removed, including the contents of `<script>` and `<style>` elements, and are then escaped. Every other value is escaped by Rails' `tag` helper, which does not escape `<`, `>`, or `&` in strings marked `html_safe`, so never mark text you did not write as `html_safe`. Otherwise, text from users or your database cannot add markup or attributes through a value:
+
+<!-- executable-example: security-escaped-values -->
+
+```ruby
+set_meta_tags description: %(<b>Sale</b> "today" <script>alert(1)</script>)
+# <meta name="description" content="Sale &quot;today&quot;">
+set_meta_tags og: {title: %("><script>alert(1)</script>)}
+# <meta property="og:title" content="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;">
+```
+
+**URLs are rendered as given.** MetaTags does not check the scheme, host, or path of `canonical`, `alternate`, `refresh`, `icon`, Open Graph, or any other URL. A `javascript:` URL or a link to another site is rendered with HTML escaping only. If a URL comes from user input, check it against the schemes and hosts you expect before you pass it.
+
+**Keys choose tags and attributes.** A top-level key such as `refresh` or `canonical` selects a built-in tag, any other key becomes the `name` or `property` of a custom meta tag, and nested keys extend that name, so `og: {image: ...}` renders `og:image`. The keys of an `icon` hash and of the hashes in an `alternate` array become attributes of the `<link>` tag, and the keys of `config.title_tag_attributes` become attributes of `<title>`. Escaping cannot help here, because whoever chooses the keys chooses which tags are rendered. A hash built from a request can redirect the page or point its canonical link at another site:
+
+<!-- executable-example: security-untrusted-keys -->
+
+```ruby
+set_meta_tags({"refresh" => "0;url=https://evil.example/", "canonical" => "https://evil.example/"})
+# <meta http-equiv="refresh" content="0;url=https://evil.example/">
+# <link rel="canonical" href="https://evil.example/">
+```
+
+Never pass request parameters, or any hash whose keys come from outside your application, to `set_meta_tags` or `display_meta_tags`. Write the keys yourself and pass only the values you need, such as `set_meta_tags title: params[:q]`. This applies to nested values too: a hash converted from parameters with `to_unsafe_h` lets the request choose the keys below it, so `og: {image: params[:image].to_unsafe_h}` can render tags such as `og:image:refresh`.
+
+**Pass text as valid UTF-8.** `title`, `description`, and `keywords` raise `ArgumentError` for a UTF-8 string that contains invalid bytes, as Rails' `strip_tags` does, and `Encoding::CompatibilityError` for text in an encoding that is not compatible with ASCII, such as UTF-16. Convert text from files, feeds, or other systems to valid UTF-8 before you pass it.
+
 ## Maintainers
 
 [Dmytro Shteflyuk](https://github.com/kpumuk), [https://dmytro.sh](https://dmytro.sh)
