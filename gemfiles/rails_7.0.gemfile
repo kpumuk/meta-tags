@@ -10,5 +10,6 @@ gem "logger"
 gem "mutex_m"
 gem "minitest", "< 6.0"
 gem "parallel", "< 2.0"
+gem "psych", ">= 5.5.4"
 
 gemspec path: "../"
