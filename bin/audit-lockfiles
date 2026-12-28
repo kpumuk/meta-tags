@@ -24,6 +24,17 @@ EOL_RAILS_2026_11_EXCEPTIONS = [
   "GHSA-8474-xrp6-wh69" # safe_constantize denial of service.
 ].freeze
 
+SIMPLECOV_EXCEPTIONS = [
+  "GHSA-22cm-mw22-5p4v", # HTML report XSS through per-file statistics.
+  "GHSA-v34c-wjr3-v6v9" # Resultset filenames escaping SimpleCov.root.
+].freeze
+
+# SimpleCov 1.3.3 fixes both advisories but requires Ruby 3.3, and the gem
+# still supports and tests Ruby 3.2. The test suite only writes JSON coverage
+# for its own run; it does not render the HTML report or merge resultsets
+# from elsewhere, which the advisories rely on. This limits exposure; it does
+# not remove it. Review by 2027-01-28.
+
 # Rails 6.1 through 7.2 have no releases containing the November 2026 fixes;
 # Rails 6.1 through 7.1 also lack the earlier fixes above.
 # Source: https://rubyonrails.org/maintenance.
@@ -33,14 +44,15 @@ LOCKFILE_EXCEPTIONS = {
   "gemfiles/rails_6.1.gemfile.lock" => [
     "CVE-2024-54133", # Content Security Policy bypass; no patched Rails 6.1 release exists.
     *EOL_RAILS_EXCEPTIONS,
-    *EOL_RAILS_2026_11_EXCEPTIONS
+    *EOL_RAILS_2026_11_EXCEPTIONS,
+    *SIMPLECOV_EXCEPTIONS
   ],
-  "gemfiles/rails_7.0.gemfile.lock" => EOL_RAILS_EXCEPTIONS + EOL_RAILS_2026_11_EXCEPTIONS,
-  "gemfiles/rails_7.1.gemfile.lock" => EOL_RAILS_EXCEPTIONS + EOL_RAILS_2026_11_EXCEPTIONS,
-  "gemfiles/rails_7.2.gemfile.lock" => EOL_RAILS_2026_11_EXCEPTIONS,
-  "gemfiles/rails_8.0.gemfile.lock" => [],
-  "gemfiles/rails_8.1.gemfile.lock" => [],
-  "gemfiles/rails_edge.gemfile.lock" => []
+  "gemfiles/rails_7.0.gemfile.lock" => EOL_RAILS_EXCEPTIONS + EOL_RAILS_2026_11_EXCEPTIONS + SIMPLECOV_EXCEPTIONS,
+  "gemfiles/rails_7.1.gemfile.lock" => EOL_RAILS_EXCEPTIONS + EOL_RAILS_2026_11_EXCEPTIONS + SIMPLECOV_EXCEPTIONS,
+  "gemfiles/rails_7.2.gemfile.lock" => EOL_RAILS_2026_11_EXCEPTIONS + SIMPLECOV_EXCEPTIONS,
+  "gemfiles/rails_8.0.gemfile.lock" => SIMPLECOV_EXCEPTIONS,
+  "gemfiles/rails_8.1.gemfile.lock" => SIMPLECOV_EXCEPTIONS,
+  "gemfiles/rails_edge.gemfile.lock" => SIMPLECOV_EXCEPTIONS
 }.freeze
 
 lockfiles = Dir["gemfiles/*.gemfile.lock"].sort
