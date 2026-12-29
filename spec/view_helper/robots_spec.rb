@@ -112,5 +112,21 @@ RSpec.describe MetaTags::ViewHelper, "displaying robots meta tags" do
 
   it "omits blank structured directives" do
     expect(subject.display_meta_tags(robots: {"" => nil})).to eq("")
+    expect(subject.display_meta_tags(robots: {"" => "value"})).to eq("")
+    expect(subject.display_meta_tags(robots: {"   " => true})).to eq("")
+    expect(subject.display_meta_tags(robots: {"" => nil, "   " => true, "max-snippet" => -1}))
+      .to eq('<meta name="robots" content="max-snippet:-1">')
+    expect(subject.display_meta_tags(robots: {"max-snippet" => -1, "" => true, "max-video-preview" => 0}))
+      .to eq('<meta name="robots" content="max-snippet:-1, max-video-preview:0">')
+  end
+
+  [:robots, :googlebot, :bingbot].each do |bot|
+    it "omits blank structured directive keys with values for :#{bot}" do
+      directives = {"" => "value", :" " => nil, "max-snippet" => -1}.freeze
+
+      expect(subject.display_meta_tags(bot => directives))
+        .to eq(%(<meta name="#{bot}" content="max-snippet:-1">))
+      expect(directives).to eq("" => "value", :" " => nil, "max-snippet" => -1)
+    end
   end
 end

@@ -190,7 +190,7 @@ module MetaTags
         values = meta_tags[bot]
         if values.is_a?(Hash)
           values.each do |key, value|
-            next if value == false
+            next if value == false || key.to_s.blank?
 
             directive = (value.nil? || value == true) ? key.to_s : "#{key}:#{value}"
             result[bot.to_s] << directive
